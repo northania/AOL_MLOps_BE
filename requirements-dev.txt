@@ -1,0 +1,4 @@
+# Development & CI test dependencies (kept separate from requirements-api.txt).
+# starlette==1.10.0 requires httpx2>=2.0.0 for fastapi.testclient.TestClient.
+pytest==9.2.0
+httpx2==2.18.1

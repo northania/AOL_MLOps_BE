@@ -1,0 +1,16 @@
+services:
+  api-staging:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: jakartaair-api-staging
+    ports:
+      - "127.0.0.1:8001:8000"
+    environment:
+      JAKARTA_RUNTIME_DIR: /data/runtime
+      FRONTEND_ORIGINS: ${FRONTEND_ORIGINS:-http://localhost:5173}
+      PUBLIC_RELOAD_MODE: ${PUBLIC_RELOAD_MODE:-demo}
+      RELOAD_TOKEN: ${RELOAD_TOKEN:-}
+    volumes:
+      - ${STAGING_RUNTIME_DIR:-./data/staging_runtime}:/data/runtime
+    restart: "no"

@@ -6,3 +6,7 @@ __pycache__/
 .env
 mlruns/
 mlflow.db
+data/runtime/
+data/staging_runtime/
+data/candidates/
+artifacts/

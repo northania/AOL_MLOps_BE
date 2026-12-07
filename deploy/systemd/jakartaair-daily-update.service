@@ -1,0 +1,11 @@
+[Unit]
+Description=JakartaAir daily Open-Meteo update and authenticated internal reload
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/jakartaair/app
+EnvironmentFile=/etc/jakartaair/reload.env
+ExecStart=/usr/bin/docker exec jakartaair-api python -m src.daily_update update
+ExecStart=/usr/bin/curl -fsS -X POST http://127.0.0.1:8000/internal/reload -H "X-Reload-Token: ${RELOAD_TOKEN}"
