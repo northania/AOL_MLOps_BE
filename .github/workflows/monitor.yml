@@ -1,0 +1,46 @@
+name: Production Monitor
+
+on:
+  workflow_dispatch:
+    inputs:
+      tolerance_cutoff_hour_wib:
+        description: "Cutoff jam WIB untuk toleransi data D-2 sebelum 02:00 WIB (opsional, default 2)"
+        required: false
+        default: ""
+  schedule:
+    # GitHub Actions cron berjalan dalam zona waktu UTC (menit 23 setiap jam)
+    # dan dapat mengalami keterlambatan antrean runner saat jam sibuk.
+    # Pembaruan dataset VM berjalan di 00:30 & 01:15 WIB (17:30 & 18:15 UTC).
+    - cron: "23 * * * *"
+
+permissions:
+  contents: read
+
+jobs:
+  monitor:
+    name: Read-Only Health, Predict & Monitoring Check
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      JAKARTA_API_BASE_URL: ${{ vars.JAKARTA_API_BASE_URL }}
+      MONITOR_TOLERANCE_CUTOFF_HOUR_WIB: ${{ inputs.tolerance_cutoff_hour_wib || vars.MONITOR_TOLERANCE_CUTOFF_HOUR_WIB || '2' }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Python 3.11 (stdlib only)
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+
+      - name: Run read-only production monitor
+        run: python scripts/monitor_production.py --output artifacts/production_monitor_report.json
+
+      - name: Upload monitor report artifact
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: production-monitor-report
+          path: artifacts/production_monitor_report.json
+          retention-days: 14
+          if-no-files-found: warn

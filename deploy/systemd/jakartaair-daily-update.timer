@@ -1,0 +1,10 @@
+[Unit]
+Description=Run JakartaAir daily update at 00:30 WIB with idempotent retry at 01:15 WIB
+
+[Timer]
+OnCalendar=*-*-* 00:30:00 Asia/Jakarta
+OnCalendar=*-*-* 01:15:00 Asia/Jakarta
+Persistent=true
+
+[Install]
+WantedBy=timers.target
