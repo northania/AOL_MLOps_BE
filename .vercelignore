@@ -1,0 +1,39 @@
+# Local virtual environments and caches
+.venv/
+.venv-api/
+mlops_venv/
+**/__pycache__/
+**/*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# Local tooling, VCS, and experiments
+.git/
+.dvc/
+.vscode/
+.env
+.env.*
+mlruns/
+mlflow.db
+notebooks/wandb/
+notebooks/reports/
+**/*.ipynb
+**/*.dvc
+tests/
+docs/
+project_summary.html
+
+# Non-runtime dataset files (keep air_quality_historical.csv, model.joblib, comparison.json)
+data/dataset/air_quality_clean.csv
+data/dataset/city_info.csv
+data/dataset/data_dictionary.csv
+data/dataset/.gitignore
+notebooks/models/.gitignore
+
+# Container and experimental dependency manifests
+Dockerfile
+.dockerignore
+requirements-experiments.txt
+requirements-api.txt
+README.md

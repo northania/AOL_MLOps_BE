@@ -1,6 +1,7 @@
 from fastapi.testclient import TestClient
 
 from api.main import app
+from app import app as root_app
 
 client = TestClient(app)
 
@@ -30,7 +31,21 @@ def test_monitoring_simulated():
     assert len(body["drift"]) == 5 and body["simulated"] is True
 
 
-def test_models_and_reload():
+def test_root_entrypoint():
+    assert root_app is app
+
+
+def test_models_and_reload_disabled_by_default(monkeypatch):
+    monkeypatch.delenv("ENABLE_MODEL_RELOAD", raising=False)
     body = client.get("/models").json()
     assert body["served"] in [m["name"] for m in body["models"]]
-    assert client.post("/reload").json()["status"] == "reloaded"
+    res = client.post("/reload")
+    assert res.status_code == 403
+    assert "ENABLE_MODEL_RELOAD" in res.json()["detail"]
+
+
+def test_reload_enabled_explicitly(monkeypatch):
+    monkeypatch.setenv("ENABLE_MODEL_RELOAD", "true")
+    res = client.post("/reload")
+    assert res.status_code == 200
+    assert res.json()["status"] == "reloaded"

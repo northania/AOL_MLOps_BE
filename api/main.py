@@ -10,11 +10,25 @@ from fastapi.middleware.cors import CORSMiddleware
 from src.core import (COMPARISON_PATH, DATA_PATH, MODEL_PATH, TEST_DAYS,
                       check_model, clean, predict_one, validate)
 
+def get_frontend_origins() -> list[str]:
+    raw = os.getenv("FRONTEND_ORIGINS", "http://localhost:5173")
+    return [origin.strip() for origin in raw.split(",") if origin.strip()]
+
+
+def is_reload_enabled() -> bool:
+    return os.getenv("ENABLE_MODEL_RELOAD", "false").strip().lower() in {
+        "1",
+        "true",
+        "yes",
+        "on",
+    }
+
+
 SERVED = "LightGBM + Optuna"
 app = FastAPI(title="JakartaAir Forecast API", version="1.1")
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=os.getenv("FRONTEND_ORIGINS", "http://localhost:5173").split(","),
+    allow_origins=get_frontend_origins(),
     allow_methods=["GET", "POST"],
     allow_headers=["*"],
 )
@@ -58,5 +72,13 @@ def models():
 
 @app.post("/reload")
 def reload():
+    if not is_reload_enabled():
+        raise HTTPException(
+            status_code=403,
+            detail=(
+                "Endpoint POST /reload dinonaktifkan secara default (ENABLE_MODEL_RELOAD=false). "
+                "Untuk penggunaan lokal, set ENABLE_MODEL_RELOAD=true."
+            ),
+        )
     load()
     return {"status": "reloaded"}
