@@ -1,9 +1,12 @@
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 from scipy.stats import ks_2samp
 from sklearn.metrics import mean_absolute_error
+
+WIB_TZ = timezone(timedelta(hours=7), name="Asia/Jakarta")
 
 ROOT = Path(__file__).resolve().parents[1]  # folder aol-mlops, dari mana pun dijalankan
 DATA_PATH = ROOT / "data/dataset/air_quality_historical.csv"
@@ -116,7 +119,25 @@ def check_model(data: pd.DataFrame, model, test_mae: float, simulate_drift=False
     mae_ratio = recent_mae / test_mae
 
     return {
-        "checked_at": f"{end:%Y-%m-%d}", "window_days": WINDOW_DAYS,
+        "checked_at": f"{end:%Y-%m-%d}",
+        "data_until": f"{end:%Y-%m-%d}",
+        "monitoring_checked_at": datetime.now(WIB_TZ).isoformat(),
+        "window_days": WINDOW_DAYS,
+        "input_window_days": int(len(current)),
+        "evaluation_pairs": int(len(recent)),
+        "drift_reference_days": int(len(year_ago)),
+        "mae_window": {
+            "reference_from": f"{recent.index.min():%Y-%m-%d}",
+            "reference_to": f"{recent.index.max():%Y-%m-%d}",
+            "target_from": f"{(recent.index.min() + pd.Timedelta(days=1)):%Y-%m-%d}",
+            "target_to": f"{(recent.index.max() + pd.Timedelta(days=1)):%Y-%m-%d}",
+        },
+        "drift_window": {
+            "current_from": f"{start:%Y-%m-%d}",
+            "current_to": f"{end:%Y-%m-%d}",
+            "reference_year_ago_from": f"{(start - one_year):%Y-%m-%d}",
+            "reference_year_ago_to": f"{(end - one_year):%Y-%m-%d}",
+        },
         "recent_mae": round(float(recent_mae), 2), "test_mae": round(float(test_mae), 2),
         "mae_ratio": round(float(mae_ratio), 2), "drift": drift, "drift_share": drift_share,
         "retrain_needed": bool(mae_ratio > MAE_RATIO_MAX or drift_share > DRIFT_SHARE_MAX),

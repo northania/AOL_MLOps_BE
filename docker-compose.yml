@@ -1,0 +1,18 @@
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: ${API_CONTAINER_NAME:-jakartaair-api}
+    ports:
+      - "${API_BIND_IP:-127.0.0.1}:${API_PORT:-8000}:8000"
+    environment:
+      JAKARTA_RUNTIME_DIR: /data/runtime
+      FRONTEND_ORIGINS: ${FRONTEND_ORIGINS:-http://localhost:5173}
+      # PUBLIC_RELOAD_MODE: demo (preserves demo UI Reload button), disabled, or token
+      PUBLIC_RELOAD_MODE: ${PUBLIC_RELOAD_MODE:-demo}
+      # RELOAD_TOKEN protects POST /internal/reload used by VM automation
+      RELOAD_TOKEN: ${RELOAD_TOKEN:-}
+    volumes:
+      - ${HOST_RUNTIME_DIR:-./data/runtime}:/data/runtime
+    restart: unless-stopped
